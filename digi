@@ -1,0 +1,133 @@
+import os, zipfile
+
+root="digital-lib-v1"
+os.makedirs(root, exist_ok=True)
+
+index_html = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Library</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-900">
+<div class="min-h-screen flex flex-col items-center justify-center bg-cover bg-center" style="background-image:url('splash.jpg')">
+  <div class="backdrop-blur-md bg-white/40 p-10 rounded-2xl shadow-xl text-center">
+    <h1 class="text-4xl font-bold mb-6">Digital Library</h1>
+    <a href="languages.html" class="px-6 py-3 bg-green-600 text-white rounded-xl text-xl shadow">Enter</a>
+  </div>
+</div>
+</body>
+</html>
+"""
+
+languages_html = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Select Language</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-10">
+<h1 class="text-3xl font-bold text-center mb-6">Select Language</h1>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-xl mx-auto">
+  <a href="home.html?lang=en" class="p-4 bg-white shadow rounded-xl text-center">English</a>
+  <a href="home.html?lang=hi" class="p-4 bg-white shadow rounded-xl text-center">Hindi</a>
+  <a href="home.html?lang=te" class="p-4 bg-white shadow rounded-xl text-center">Telugu</a>
+  <a href="home.html?lang=kn" class="p-4 bg-white shadow rounded-xl text-center">Kannada</a>
+</div>
+</body>
+</html>
+"""
+
+home_html = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 p-6">
+<h1 class="text-3xl font-bold text-center mb-6">Digital Library</h1>
+<input id="search" class="w-full max-w-xl mx-auto block p-3 border rounded-xl shadow" placeholder="Search Books..." />
+<div id="results" class="mt-6 max-w-xl mx-auto grid gap-4"></div>
+
+<script>
+const books = [
+  {title:"English Basics", lang:"en"},
+  {title:"Hindi Vyakaran", lang:"hi"},
+  {title:"Telugu Stories", lang:"te"},
+  {title:"Kannada Kavya", lang:"kn"}
+];
+
+const params = new URLSearchParams(window.location.search);
+const lang = params.get("lang");
+document.getElementById("search").oninput = function(){
+  const q=this.value.toLowerCase();
+  const res=books.filter(b=>b.lang===lang && b.title.toLowerCase().includes(q));
+  document.getElementById("results").innerHTML = res.map(b=>`
+    <div class='p-4 bg-white rounded-xl shadow'>
+      <h2 class='font-bold'>${b.title}</h2>
+      <a href="reader.html?title=${encodeURIComponent(b.title)}" class="text-green-700 underline">Open</a>
+    </div>
+  `).join("");
+};
+</script>
+</body>
+</html>
+"""
+
+reader_html = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reader</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 p-6">
+<div class="max-w-3xl mx-auto bg-white p-6 rounded-xl shadow">
+  <a href="javascript:history.back()" class="text-green-700 underline">← Back</a>
+  <h1 id="title" class="text-2xl font-bold mt-4"></h1>
+  <p class="mt-4 text-gray-700">This is sample content for the book.</p>
+</div>
+<script>
+const params = new URLSearchParams(window.location.search);
+document.getElementById("title").innerText = params.get("title");
+</script>
+</body>
+</html>
+"""
+
+# write files
+files = {
+    "index.html": index_html,
+    "languages.html": languages_html,
+    "home.html": home_html,
+    "reader.html": reader_html,
+}
+
+for name, content in files.items():
+    with open(os.path.join(root, name), "w") as f:
+        f.write(content)
+
+# placeholder splash image
+with open(os.path.join(root, "splash.jpg"), "wb") as f:
+    f.write(b"")
+
+# zip
+zip_path="DigitalLibrary-V1.zip"
+with zipfile.ZipFile(zip_path, "w") as z:
+    for name in files.keys():
+        z.write(os.path.join(root, name), arcname=name)
+    z.write(os.path.join(root, "splash.jpg"), arcname="splash.jpg")
+
+print("ZIP created:", zip_path)
+
